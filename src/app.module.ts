@@ -15,6 +15,7 @@ import { TemplatesModule } from './modules/templates/templates.module';
 import { UsersModule } from './modules/users/users.module';
 import { WorkoutsModule } from './modules/workouts/workouts.module';
 import { BodyModule } from './modules/body/body.module';
+import { SyncModule } from './modules/sync/sync.module';
 
 @Module({
   imports: [
@@ -46,6 +47,7 @@ import { BodyModule } from './modules/body/body.module';
     TemplatesModule,
     WorkoutsModule,
     BodyModule,
+    SyncModule,
   ],
   providers: [
     // Thứ tự quan trọng: giới hạn tần suất → xác thực JWT → kiểm tra vai trò.
