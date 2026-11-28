@@ -1,29 +1,24 @@
-import { Test, TestingModule } from '@nestjs/testing';
-import { INestApplication } from '@nestjs/common';
-import request from 'supertest';
-import { App } from 'supertest/types.js';
-import { AppModule } from './../src/app.module.js';
+import type { NestExpressApplication } from '@nestjs/platform-express';
+import { api, createE2EApp, resetDb } from './utils/e2e-app';
 
 describe('AppController (e2e)', () => {
-  let app: INestApplication<App>;
+  let app: NestExpressApplication | undefined;
 
-  beforeEach(async () => {
-    const moduleFixture: TestingModule = await Test.createTestingModule({
-      imports: [AppModule],
-    }).compile();
-
-    app = moduleFixture.createNestApplication();
-    await app.init();
+  beforeAll(async () => {
+    app = await createE2EApp();
+    await resetDb(app);
   });
 
-  it('/ (GET)', () => {
-    return request(app.getHttpServer())
-      .get('/')
-      .expect(200)
-      .expect('Hello World!');
+  afterAll(async () => {
+    await app?.close();
+    app = undefined;
   });
 
-  afterEach(async () => {
-    await app.close();
+  it('GET /api returns Hello World! (public, no JWT, /api prefix, main parity)', async () => {
+    await api(app!).get('').expect(200).expect('Hello World!');
+  });
+
+  it('unknown route -> 404', async () => {
+    await api(app!).get('/nope-nope').expect(404);
   });
 });
