@@ -11,6 +11,31 @@ services:
       - '5432:5432'
     volumes:
       - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d forge_db']
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # DB riêng cho e2e/integration test (không đụng dữ liệu dev ở `db`).
+  db-test:
+    image: postgres:16
+    container_name: project-db-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: forge_db_test
+    ports:
+      - '5433:5432'
+    volumes:
+      - pgdata-test:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U postgres -d forge_db_test']
+      interval: 5s
+      timeout: 5s
+      retries: 10
 
 volumes:
   pgdata:
+  pgdata-test:
