@@ -3,6 +3,8 @@ import { ConfigModule, ConfigService } from '@nestjs/config';
 import { APP_GUARD } from '@nestjs/core';
 import { ThrottlerGuard, ThrottlerModule } from '@nestjs/throttler';
 import { TypeOrmModule } from '@nestjs/typeorm';
+import { AppController } from './app.controller';
+import { AppService } from './app.service';
 import { SnakeNamingStrategy } from './common/snake-naming.strategy';
 import { validateEnv } from './config/env.validation';
 import { AdminModule } from './modules/admin/admin.module';
@@ -49,7 +51,9 @@ import { SyncModule } from './modules/sync/sync.module';
     BodyModule,
     SyncModule,
   ],
+  controllers: [AppController],
   providers: [
+    AppService,
     // Thứ tự quan trọng: giới hạn tần suất → xác thực JWT → kiểm tra vai trò.
     { provide: APP_GUARD, useClass: ThrottlerGuard },
     { provide: APP_GUARD, useClass: JwtAuthGuard },

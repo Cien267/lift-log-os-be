@@ -4,7 +4,7 @@ export class SnakeNamingStrategy extends DefaultNamingStrategy {
   columnName(
     propertyName: string,
     customName: string | undefined,
-    embeddedPrefixes: string[],
+    _embeddedPrefixes: string[],
   ): string {
     return customName ?? toSnakeCase(propertyName);
   }

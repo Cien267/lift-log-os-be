@@ -428,7 +428,10 @@ export class WorkoutsService {
       if (fields.templateId)
         await this.assertTemplateOwned(manager, userId, fields.templateId);
 
-      const columns: Record<string, unknown> = { ...fields };
+      const columns: Record<string, unknown> = Object.assign(
+        {},
+        fields,
+      ) as Record<string, unknown>;
       if ('name' in fields) columns.name = fields.name || null;
       // Kết thúc buổi tập mà client không gửi durationSec: tự tính từ hai mốc thời gian.
       if (

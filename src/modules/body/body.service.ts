@@ -40,7 +40,7 @@ export class BodyService {
   ): Promise<BodyMeasurementView> {
     const id = dto.id ?? randomUUID();
     try {
-      await this.repo.insert({ ...dto, id, userId });
+      await this.repo.insert(Object.assign({}, dto, { id, userId }));
     } catch (error) {
       this.rethrowConflict(error);
     }

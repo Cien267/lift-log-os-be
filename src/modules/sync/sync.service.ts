@@ -144,7 +144,7 @@ export class SyncService {
   // ================= Đẩy thay đổi lên =================
 
   async push(userId: string, rawChanges: unknown[]): Promise<PushResponse> {
-    const results: ChangeResult[] = new Array(rawChanges.length);
+    const results: ChangeResult[] = Array.from({ length: rawChanges.length });
     const parsed: ParsedChange[] = [];
 
     rawChanges.forEach((raw, index) => {
