@@ -87,6 +87,8 @@ function setup() {
     repo as never,
     dataSource as never,
     exercises,
+    {} as never, // AnalyticsService
+    {} as never, // InsightService
   );
   return { service, repo, manager, dataSource, exercises };
 }

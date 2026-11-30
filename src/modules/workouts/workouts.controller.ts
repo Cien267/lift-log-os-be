@@ -60,6 +60,13 @@ export class WorkoutsController {
     return this.workouts.update(user.userId, id, dto);
   }
 
+  /** B17: kết thúc buổi tập. */
+  @HttpCode(HttpStatus.OK)
+  @Post(':id/finish')
+  finish(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.workouts.finish(user.userId, id);
+  }
+
   @HttpCode(HttpStatus.NO_CONTENT)
   @Delete(':id')
   remove(
