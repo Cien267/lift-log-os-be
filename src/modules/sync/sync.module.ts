@@ -2,6 +2,7 @@ import { Module } from '@nestjs/common';
 import { ExercisesModule } from '../exercises/exercises.module';
 import { ExercisesHandler } from './handlers/exercises.handler';
 import { MeasurementsHandler } from './handlers/measurements.handler';
+import { NotificationsHandler } from './handlers/notifications.handler';
 import { PersonalRecordsHandler } from './handlers/personal-records.handler';
 import { RecoveryHandler } from './handlers/recovery.handler';
 import { SettingsHandler } from './handlers/settings.handler';
@@ -26,6 +27,7 @@ import { SyncService } from './sync.service';
     MeasurementsHandler,
     RecoveryHandler,
     SettingsHandler,
+    NotificationsHandler,
   ],
 })
 export class SyncModule {}

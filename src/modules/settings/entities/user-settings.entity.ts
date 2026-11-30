@@ -38,16 +38,21 @@ export class UserSettings extends AuditEntity {
   @Column({ type: 'enum', enum: AppLanguage, default: AppLanguage.En })
   language: AppLanguage;
 
-  @Column({ type: 'int', default: 90 })
+  @Column({ type: 'int', default: 120 })
   defaultRest: number;
 
-  @Column({ type: 'boolean', default: true })
+  @Column({ type: 'boolean', default: false })
   notificationsEnabled: boolean;
 
-  @Column({ type: 'enum', enum: Equipment, array: true, default: [] })
+  @Column({
+    type: 'enum',
+    enum: Equipment,
+    array: true,
+    default: ['barbell', 'dumbbell', 'bench', 'pullup-bar', 'machine', 'cable', 'bodyweight', 'band'],
+  })
   availableEquipment: Equipment[];
 
-  @Column({ type: 'smallint', nullable: true })
+  @Column({ type: 'smallint', nullable: true, default: 4 })
   weeklyGoal: number | null;
 
   @Column({
@@ -59,6 +64,6 @@ export class UserSettings extends AuditEntity {
   })
   targetWeight: number | null;
 
-  @Column({ type: 'boolean', default: true })
+  @Column({ type: 'boolean', default: false })
   trainingAssistant: boolean;
 }

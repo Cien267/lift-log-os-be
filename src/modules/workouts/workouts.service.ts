@@ -24,6 +24,8 @@ import { WorkoutExerciseInputDto } from './dto/workout-exercise-input.dto';
 import { WorkoutExercise } from './entities/workout-exercise.entity';
 import { WorkoutSet } from './entities/workout-set.entity';
 import { Workout } from './entities/workout.entity';
+import { AnalyticsService, estimateCalories } from '../analytics/analytics.service';
+import { InsightService, WorkoutInsight } from '../analytics/insight.service';
 import {
   assertInsightSize,
   assertPlausibleTimestamp,
@@ -99,6 +101,8 @@ export class WorkoutsService {
     @InjectRepository(Workout) private readonly repo: Repository<Workout>,
     private readonly dataSource: DataSource,
     private readonly exercises: ExercisesService,
+    private readonly analytics: AnalyticsService,
+    private readonly insightSvc: InsightService,
   ) {}
 
   // ================= Đọc =================
@@ -451,6 +455,58 @@ export class WorkoutsService {
       );
     });
     return this.get(userId, id);
+  }
+
+  /** B17: kết thúc buổi — totals + estimatedCalories + B3 detectPRs + B4 computeWorkoutInsight. */
+  async finish(
+    userId: string,
+    id: string,
+  ): Promise<WorkoutView & { prCount: number; insight: WorkoutInsight | null }> {
+    let prCount = 0;
+    let insight: WorkoutInsight | null = null;
+    await this.dataSource.transaction(async (manager) => {
+      const current = await manager.findOne(Workout, {
+        where: { id, userId },
+        lock: { mode: 'pessimistic_write' },
+      });
+      if (!current) throw new NotFoundException('Không tìm thấy buổi tập');
+
+      const end = current.endTime ?? new Date();
+      const startTime = current.startTime;
+      const durationSec =
+        current.durationSec ?? Math.floor((end.getTime() - startTime.getTime()) / 1000);
+
+      const agg = await this.analytics.computeWorkoutAggregate(userId, id, manager);
+      const totalVolume = roundTo(agg.totalVolume, 2);
+      const totalCardioMin = roundTo(agg.totalCardioMin, 2);
+      const estimatedCalories = estimateCalories(durationSec, totalVolume);
+
+      await manager.update(
+        Workout,
+        { id },
+        dbValues({
+          endTime: end,
+          durationSec,
+          totalVolume,
+          totalCardioMin,
+          estimatedCalories,
+          updatedAt: new Date(),
+        }),
+      );
+
+      // B3 then B4 (insight reads PRs + durations already saved)
+      prCount = await this.analytics.detectPRs(userId, id, manager);
+      insight = await this.insightSvc.computeWorkoutInsight(userId, id, manager);
+      if (insight) {
+        await manager.update(
+          Workout,
+          { id },
+          dbValues({ insight, updatedAt: new Date() }),
+        );
+      }
+    });
+    const workout = await this.get(userId, id);
+    return { ...workout, prCount, insight };
   }
 
   async remove(userId: string, id: string): Promise<void> {

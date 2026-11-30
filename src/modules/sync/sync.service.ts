@@ -15,6 +15,7 @@ import {
 } from './constants/sync.constants';
 import { ExercisesHandler } from './handlers/exercises.handler';
 import { MeasurementsHandler } from './handlers/measurements.handler';
+import { NotificationsHandler } from './handlers/notifications.handler';
 import { PersonalRecordsHandler } from './handlers/personal-records.handler';
 import { RecoveryHandler } from './handlers/recovery.handler';
 import { SettingsHandler } from './handlers/settings.handler';
@@ -103,6 +104,7 @@ SELECT tbl, rank, id, to_char(ts AT TIME ZONE 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.US
     UNION ALL ${branch('measurements', SYNC_TABLE_RANK.measurements, 'body_measurements', 'id', 'user_id = $1::uuid')}
     UNION ALL ${branch('recovery', SYNC_TABLE_RANK.recovery, 'recovery_logs', 'id', 'user_id = $1::uuid')}
     UNION ALL ${branch('settings', SYNC_TABLE_RANK.settings, 'user_settings us JOIN users u ON u.id = us.user_id', "'app'", 'us.user_id = $1::uuid', 'GREATEST(us.updated_at, u.updated_at)')}
+    UNION ALL ${branch('notifications', SYNC_TABLE_RANK.notifications, 'notifications', 'id', 'user_id = $1::uuid')}
   ) h
  WHERE (ts, rank, id) > ($3::timestamptz, $4::int, $5::text)
  ORDER BY ts, rank, id
@@ -125,6 +127,7 @@ export class SyncService {
     measurements: MeasurementsHandler,
     recovery: RecoveryHandler,
     settings: SettingsHandler,
+    notifications: NotificationsHandler,
   ) {
     this.handlers = new Map<SyncTable, SyncHandler>(
       [
@@ -137,6 +140,7 @@ export class SyncService {
         measurements,
         recovery,
         settings,
+        notifications,
       ].map((handler) => [handler.table, handler]),
     );
   }

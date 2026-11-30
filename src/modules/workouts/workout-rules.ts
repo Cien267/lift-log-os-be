@@ -93,12 +93,12 @@ export function assertInsightSize(
  * Giống hệt isCardioExercise của front-end (analytics.ts): một bài là cardio nếu nhóm cơ
  * HOẶC loại bài là "cardio". Phải giữ hai bên đồng bộ.
  */
-export const isCardioExercise = (exercise: {
+export const isCardioExercise = (exercise?: {
   muscleGroup: MuscleGroup;
   category: ExerciseCategory;
 }): boolean =>
-  exercise.muscleGroup === MuscleGroup.Cardio ||
-  exercise.category === ExerciseCategory.Cardio;
+  exercise?.muscleGroup === MuscleGroup.Cardio ||
+  exercise?.category === ExerciseCategory.Cardio;
 
 export interface TotalsInput {
   completed: boolean;

@@ -4,6 +4,7 @@ import {
   Equipment,
   ExerciseCategory,
   MuscleGroup,
+  NotificationType,
   PrType,
   ThemePreference,
   WeightUnit,
@@ -137,6 +138,17 @@ export const recoveryRow = z.object({
   sleepQuality: num(1, 5).nullish(),
   fatigue: num(1, 5).nullish(),
   notes: text(2000).nullish(),
+});
+
+export const notificationRow = z.object({
+  id,
+  type: z.enum(NotificationType),
+  key: text(100).nullish(),
+  title: text(200),
+  subtitle: text(500).nullish(),
+  payload: z.record(z.string(), z.unknown()).nullish(),
+  read: z.boolean().nullish(), // Dexie `read` ↔ db `is_read`
+  createdAt: z.number().int().nullish(), // epoch ms
 });
 
 export const settingsRow = z.object({

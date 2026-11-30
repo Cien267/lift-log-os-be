@@ -23,11 +23,14 @@ describe('Body measurements (e2e)', () => {
     await app?.close();
   });
 
-  it('POST /api/body/measurements `date` is stripped/rejected (no class-validator) — see finding', async () => {
-    // `@ApiProperty` only on `date`; `whitelist+forbidNonWhitelisted` rejects `date`.
-    await api(app, token)
-      .post('/body/measurements', { date: '2026-01-02', weight: 80 })
-      .expect(400);
+  it('POST /api/body/measurements: `date` `@IsDateString` + `weight` `@IsNumber` (known finding fixed); invalid `date` rejected', async () => {
+    // Was: `@ApiProperty` only on `date`, no class-validator → `whitelist+forbidNonWhitelisted` rejected `date`.
+    // Now `date` `@IsDateString` (required) + `weight` `@IsNumber`, so valid payload is accepted.
+    await api(app, token).post('/body/measurements', { date: '2026-01-02', weight: 80 }).expect(201);
+    // invalid `date` format still rejected
+    await api(app, token).post('/body/measurements', { date: 'nope', weight: 80 }).expect(400);
+    // missing required `date` rejected
+    await api(app, token).post('/body/measurements', { weight: 80 }).expect(400);
   });
 
   it('GET/PATCH/DELETE with measurement inserted via repo', async () => {

@@ -19,16 +19,17 @@ export class BodyService {
     private readonly repo: Repository<BodyMeasurement>,
   ) {}
 
-  async getMeasurement(
-    userId: string,
-    id?: string,
-  ): Promise<BodyMeasurementView> {
-    let row: BodyMeasurement | null;
-    if (id) {
-      row = await this.repo.findOneBy({ userId, id });
-    } else {
-      row = await this.repo.findOneBy({ userId });
-    }
+  /** B12: list (hiện trước đó trả 1 row). */
+  async listMeasurements(userId: string): Promise<BodyMeasurementView[]> {
+    const rows = await this.repo.find({
+      where: { userId },
+      order: { date: 'DESC' },
+    });
+    return rows.map((row) => this.toView(row));
+  }
+
+  async getMeasurement(userId: string, id: string): Promise<BodyMeasurementView> {
+    const row = await this.repo.findOneBy({ userId, id });
     if (!row)
       throw new NotFoundException('Không tìm thấy dữ liệu đo lường cơ thể');
     return this.toView(row);
@@ -67,7 +68,7 @@ export class BodyService {
     const row = await this.repo.findOneBy({ userId, id });
     if (!row)
       throw new NotFoundException('Không tìm thấy dữ liệu đo lường cơ thể');
-    await this.repo.delete({ userId, id });
+    await this.repo.softDelete({ userId, id });
   }
 
   private toView(row: BodyMeasurement): BodyMeasurementView {

@@ -16,7 +16,9 @@ import { SettingsModule } from './modules/settings/settings.module';
 import { TemplatesModule } from './modules/templates/templates.module';
 import { UsersModule } from './modules/users/users.module';
 import { WorkoutsModule } from './modules/workouts/workouts.module';
+import { AnalyticsModule } from './modules/analytics/analytics.module';
 import { BodyModule } from './modules/body/body.module';
+import { NotificationsModule } from './modules/notifications/notifications.module';
 import { SyncModule } from './modules/sync/sync.module';
 
 @Module({
@@ -49,6 +51,8 @@ import { SyncModule } from './modules/sync/sync.module';
     TemplatesModule,
     WorkoutsModule,
     BodyModule,
+    NotificationsModule,
+    AnalyticsModule,
     SyncModule,
   ],
   controllers: [AppController],

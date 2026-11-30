@@ -101,4 +101,50 @@ describe('Workouts (e2e)', () => {
     const list = await api(app, otherToken).get('/workouts').expect(200);
     expect(list.body.items).toEqual([]);
   });
+
+  it('POST /workouts/:id/finish (B17 + B3 PR + B4 insight + B7 aggregate)', async () => {
+    const now = Date.now();
+    const startTime = new Date(now - 60_000).toISOString();
+    const performedAt = new Date(now - 30_000).toISOString();
+    const today = new Date(now).toISOString().slice(0, 10);
+    const create = await api(app, token)
+      .post('/workouts', {
+        date: today,
+        startTime,
+        location: WorkoutLocation.Gym,
+        exercises: [
+          { exerciseId, sets: [{ weight: 100, reps: 5, performedAt, completed: true }] },
+        ],
+      })
+      .expect(201);
+    const id = create.body.id;
+
+    const fin = await api(app, token).post(`/workouts/${id}/finish`).expect(200);
+    expect(fin.body.totalVolume).toBe(500);
+    expect(fin.body.totalCardioMin).toBe(0);
+    expect(fin.body.endTime).toBeTruthy();
+    expect(fin.body.durationSec).not.toBeNull();
+    expect(typeof fin.body.estimatedCalories).toBe('number');
+    expect(typeof fin.body.prCount).toBe('number');
+    // insight null unless templateId + previous finished same-template (B4)
+    expect(fin.body.insight).toBeNull();
+
+    // re-get: stored
+    const got = await api(app, token).get(`/workouts/${id}`).expect(200);
+    expect(got.body.endTime).toBeTruthy();
+  });
+
+  it('GET /exercises/:id/progression (B5 Training Assistant server)', async () => {
+    const r = await api(app, token)
+      .get(`/exercises/${exerciseId}/progression`)
+      .query({ excludeWorkoutId: '00000000-0000-4000-8000-0000000000ff', targetSets: 3, lang: 'vi' })
+      .expect(200);
+    // history may exist from prior tests; just assert shape
+    expect(['increase', 'hold', 'deload', 'new']).toContain(r.body.verdict);
+    expect(typeof r.body.weight).toBe('number');
+    expect(typeof r.body.reps).toBe('number');
+    expect(typeof r.body.sets).toBe('number');
+    expect(typeof r.body.reason).toBe('string');
+    expect(typeof r.body.sessionsAnalyzed).toBe('number');
+  });
 });
