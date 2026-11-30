@@ -25,7 +25,15 @@ export class BodyController {
 
   @Get('/measurements')
   measurements(@CurrentUser() user: AuthUser) {
-    return this.bodyService.getMeasurement(user.userId);
+    return this.bodyService.listMeasurements(user.userId);
+  }
+
+  @Get('/measurements/:id')
+  measurement(
+    @CurrentUser() user: AuthUser,
+    @Param('id', ParseUUIDPipe) id: string,
+  ) {
+    return this.bodyService.getMeasurement(user.userId, id);
   }
 
   @Post('/measurements')

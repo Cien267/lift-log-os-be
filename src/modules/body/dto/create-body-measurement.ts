@@ -1,6 +1,6 @@
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
 import { isDefined } from '../../../common/validation/validation.helpers';
-import { IsUUID, ValidateIf } from 'class-validator';
+import { IsDateString, IsNumber, IsUUID, ValidateIf } from 'class-validator';
 
 export class CreateBodyMeasurementDto {
   @ApiPropertyOptional({
@@ -12,10 +12,12 @@ export class CreateBodyMeasurementDto {
   id?: string;
 
   @ApiProperty({ description: 'Ngày đo', type: 'string', format: 'date' })
+  @IsDateString()
   date: string;
 
   @ApiPropertyOptional({ description: 'Cân nặng (kg)', type: 'number' })
   @ValidateIf(isDefined)
+  @IsNumber()
   weight?: number;
 
   @ApiPropertyOptional({ description: 'Chiều cao (cm)', type: 'number' })

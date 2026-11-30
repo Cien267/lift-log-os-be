@@ -28,9 +28,10 @@ const row = {
 function setup() {
   const repo = {
     findOneBy: vi.fn(),
+    find: vi.fn(async () => []),
     insert: vi.fn(async () => undefined),
     update: vi.fn(async () => undefined),
-    delete: vi.fn(async () => undefined),
+    softDelete: vi.fn(async () => undefined),
   };
   return { service: new BodyService(repo as never), repo };
 }
@@ -100,6 +101,6 @@ describe('BodyService', () => {
     );
     repo.findOneBy.mockResolvedValue(row);
     await service.deleteMeasurement(userId, id);
-    expect(repo.delete).toHaveBeenCalledWith({ userId, id });
+    expect(repo.softDelete).toHaveBeenCalledWith({ userId, id });
   });
 });

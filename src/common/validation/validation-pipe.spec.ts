@@ -206,17 +206,39 @@ describe('ValidationPipe semantics (global config)', () => {
         ),
       ).rejects.toBeInstanceOf(BadRequestException);
     });
-    it('body measurement (note: `date` has no class-validator rule -> stripped/rejected by whitelist)', async () => {
-      // `@ApiProperty` alone does NOT satisfy `whitelist`; `date` would be rejected. Test weight-only.
+    it('body measurement: `date` `@IsDateString` (required) + `weight` `@IsNumber`, whitelist keeps validated fields', async () => {
+      // Known finding fix: `@ApiProperty` alone did NOT satisfy `whitelist`; `date`/`weight` had no class-validator.
+      // Now `date` `@IsDateString` (required) and `weight` `@IsNumber`.
       await expect(
         pipe.transform(
-          { weight: 80 },
+          { date: '2026-01-02' },
           { ...body, metatype: CreateBodyMeasurementDto },
         ),
       ).resolves.toBeInstanceOf(CreateBodyMeasurementDto);
       await expect(
         pipe.transform(
           { date: '2026-01-02', weight: 80 },
+          { ...body, metatype: CreateBodyMeasurementDto },
+        ),
+      ).resolves.toBeInstanceOf(CreateBodyMeasurementDto);
+      // missing required `date`
+      await expect(
+        pipe.transform(
+          { weight: 80 },
+          { ...body, metatype: CreateBodyMeasurementDto },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      // invalid `date` format
+      await expect(
+        pipe.transform(
+          { date: 'not-a-date', weight: 80 },
+          { ...body, metatype: CreateBodyMeasurementDto },
+        ),
+      ).rejects.toBeInstanceOf(BadRequestException);
+      // `weight` must be a number
+      await expect(
+        pipe.transform(
+          { date: '2026-01-02', weight: 'heavy' },
           { ...body, metatype: CreateBodyMeasurementDto },
         ),
       ).rejects.toBeInstanceOf(BadRequestException);
