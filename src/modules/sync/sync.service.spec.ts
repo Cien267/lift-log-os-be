@@ -48,6 +48,7 @@ function setup() {
     measurements: handler('measurements'),
     recovery: handler('recovery'),
     settings: handler('settings'),
+    notifications: handler('notifications'),
   };
 
   const service = new SyncService(
@@ -62,6 +63,7 @@ function setup() {
     handlers.measurements as never,
     handlers.recovery as never,
     handlers.settings as never,
+    handlers.notifications as never,
   );
   return { service, dataSource, manager, handlers };
 }

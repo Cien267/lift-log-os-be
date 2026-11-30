@@ -1,4 +1,4 @@
-/** Các bảng của Dexie được đồng bộ. notifications và photos chưa được hỗ trợ. */
+/** Các bảng của Dexie được đồng bộ. `notifications` đã hỗ trợ; `photos` chưa. */
 export const SYNC_TABLES = [
   'exercises',
   'templates',
@@ -9,6 +9,7 @@ export const SYNC_TABLES = [
   'measurements',
   'recovery',
   'settings',
+  'notifications',
 ] as const;
 
 export type SyncTable = (typeof SYNC_TABLES)[number];
@@ -27,6 +28,7 @@ export const SYNC_TABLE_RANK: Record<SyncTable, number> = {
   measurements: 7,
   recovery: 8,
   settings: 9,
+  notifications: 10,
 };
 
 export const MAX_PUSH_CHANGES = 500;
